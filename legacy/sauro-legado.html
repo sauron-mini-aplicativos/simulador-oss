@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAURO N TEC</title>
+<style>
+  body{font-family:Arial;text-align:center;margin:0;padding:20px;background:#f0f0ff}
+  h1{color:#7b2ff7;font-size:32px;margin:5px}
+  .n{color:#ff2f9e}
+  .star{font-size:80px}
+  .phone{max-width:320px;margin:15px auto;background:white;border-radius:25px;padding:20px;box-shadow:0 5px 20px #aaa;min-height:380px}
+  button{width:100%;padding:14px;margin:8px 0;border:none;border-radius:15px;font-size:17px;font-weight:bold;cursor:pointer;color:white}
+  .android{background:#3DDC84;color:#000}
+  .iphone{background:#000}
+  .sauro{background:linear-gradient(90deg,#ff2f9e,#2f7bff)}
+  .volta{background:#7b2ff7}
+  .icons{font-size:35px;margin:10px}
+</style>
+</head>
+<body>
+  <div class="star">⭐</div>
+  <h1>SAURO <span class="n">N</span> TEC</h1>
+  <p>Escolhe um sistema pra trocar!</p>
+
+  <div class="phone" id="tela">
+    <h2 id="nome">Tela Inicial</h2>
+    <p id="texto">Escolhe um sistema abaixo 👇</p>
+    <div class="icons" id="icones">📱 ✨ 💜</div>
+    <p id="extra"></p>
+  </div>
+
+  <button class="android" onclick="trocar('Android','Bem-vindo ao Android!','🤖 📸 🎮 🎵','Verde, robô e muitos jogos!')">Trocar para Android</button>
+  <button class="iphone" onclick="trocar('iPhone','Bem-vindo ao iPhone!','🍎 📸 🎮 🎵','Preto, simples e rápido!')">Trocar para iPhone</button>
+  <button class="sauro" onclick="trocar('SAURO N TEC','Bem-vindo ao SAURO N TEC!','⭐ 💜 🦖 ✨','O sistema mais legal, criado por ti!')">Trocar para SAURO N TEC</button>
+  <button class="volta" onclick="trocar('Tela Inicial','Escolhe um sistema abaixo 👇','📱 ✨ 💜','')">Voltar</button>
+
+<script>
+function trocar(nome, texto, icones, extra){
+  document.getElementById('nome').innerText = nome;
+  document.getElementById('texto').innerText = texto;
+  document.getElementById('icones').innerText = icones;
+  document.getElementById('extra').innerText = extra;
+  if(nome=='Android') document.getElementById('tela').style.background='#d6ffe8';
+  if(nome=='iPhone') document.getElementById('tela').style.background='#e8e8e8';
+  if(nome=='SAURO N TEC') document.getElementById('tela').style.background='#ffe0f2';
+  if(nome=='Tela Inicial') document.getElementById('tela').style.background='white';
+  alert('Sistema trocado para: ' + nome + '!');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAURON TECH — Simulador de Sistemas</title>
+<style>
+  /* =========================================================
+     SAURON TECH — DESIGN SYSTEM TOKENS
+     ========================================================= */
+  :root {
+    --brand-primary: #6c38ff;
+    --brand-secondary: #ff2f9e;
+    --brand-accent: #00c2ff;
+    --brand-success: #22c55e;
+
+    --bg-app: #0b0d14;
+    --bg-glow-1: rgba(108, 56, 255, 0.18);
+    --bg-glow-2: rgba(0, 194, 255, 0.14);
+    --surface-1: #131722;
+    --surface-2: #1b2130;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-phone: 40px;
+    --radius-pill: 999px;
+    --shadow-phone: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+
+    /* Default OS Theme: Launcher */
+    --os-bg: linear-gradient(170deg, #161b2e 0%, #0d101b 100%);
+    --os-accent: #6c38ff;
+    --os-accent-contrast: #ffffff;
+    --os-text: #f8fafc;
+    --os-muted: #94a3b8;
+    --os-card: rgba(255, 255, 255, 0.06);
+    --os-card-border: rgba(255, 255, 255, 0.12);
+    --os-input-bg: rgba(0, 0, 0, 0.3);
+  }
+
+  /* ANDROID 15 (Material You) */
+  [data-os="android"] {
+    --os-bg: linear-gradient(165deg, #0d2b1d 0%, #081c14 55%, #06130e 100%);
+    --os-accent: #6dd58c;
+    --os-accent-contrast: #042412;
+    --os-text: #f0fdf4;
+    --os-muted: #a7f3d0;
+    --os-card: rgba(109, 213, 140, 0.12);
+    --os-card-border: rgba(109, 213, 140, 0.28);
+  }
+
+  /* IPHONE (iOS 18) */
+  [data-os="iphone"] {
+    --os-bg: linear-gradient(160deg, #1e3a8a 0%, #312e81 42%, #0f172a 100%);
+    --os-accent: #38bdf8;
+    --os-accent-contrast: #082f49;
+    --os-text: #ffffff;
+    --os-muted: #cbd5e1;
+    --os-card: rgba(255, 255, 255, 0.14);
+    --os-card-border: rgba(255, 255, 255, 0.24);
+  }
+
+  /* SAURON OS */
+  [data-os="sauron"] {
+    --os-bg: linear-gradient(160deg, #211042 0%, #111633 55%, #0a1f36 100%);
+    --os-accent: #ff2f9e;
+    --os-accent-contrast: #ffffff;
+    --os-text: #ffffff;
+    --os-muted: #cbd5e1;
+    --os-card: rgba(255, 47, 158, 0.12);
+    --os-card-border: rgba(255, 47, 158, 0.32);
+  }
+
+  /* =========================================================
+     RESET & WORKSPACE
+     ========================================================= */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    background-color: var(--bg-app);
+    background-image:
+      radial-gradient(circle at 15% 15%, var(--bg-glow-1), transparent 45%),
+      radial-gradient(circle at 85% 85%, var(--bg-glow-2), transparent 45%);
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px 40px;
+  }
+
+  .workspace {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(108, 56, 255, 0.35);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(17px, 4vw, 19px);
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sim-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 194, 255, 0.12);
+    border: 1px solid rgba(0, 194, 255, 0.3);
+    color: var(--brand-accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .sim-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brand-accent);
+    box-shadow: 0 0 8px var(--brand-accent);
+  }
+
+  .icon-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .icon-btn:active { transform: scale(0.92); }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (min-width: 720px) {
+    .main-grid {
+      grid-template-columns: minmax(320px, 360px) 1fr;
+    }
+  }
+
+  /* Telas curtas (celular em paisagem / navegador compacto) */
+  @media (max-height: 560px) {
+    body { padding-top: 10px; padding-bottom: 10px; }
+    .phone-screen { height: clamp(330px, calc(100vh - 150px), 440px); height: clamp(330px, calc(100dvh - 150px), 440px); }
+    .status-bar { margin-bottom: 8px; }
+    .os-card { margin-bottom: 8px; padding: 10px; }
+  }
+
+  /* Celulares estreitos (até ~480px) */
+  @media (max-width: 479px) {
+    body { padding: 12px 10px 28px; }
+    .workspace { gap: 14px; }
+    .topbar { padding: 12px 14px; }
+    .topbar-right { width: 100%; justify-content: space-between; }
+    .phone-chassis { padding: 9px; border-radius: 34px; }
+    .phone-screen { border-radius: 26px; padding: 12px 12px 10px; height: clamp(400px, calc(100vh - 200px), 560px); height: clamp(400px, calc(100dvh - 200px), 560px); }
+    .os-card { padding: 10px; }
+    .os-emblem { width: 40px; height: 40px; }
+    .app-grid { gap: 8px; }
+    .app-tile { padding: 11px 8px; }
+    .control-panel { padding: 14px; }
+    .os-btn { padding: 12px 13px; font-size: 13.5px; }
+    .os-btn-sub { font-size: 10.5px; }
+    .info-box { font-size: 11.5px; }
+    .calc-key { font-size: 14px; }
+  }
+
+  /* Telas muito largas: limita o crescimento e centra melhor */
+  @media (min-width: 1100px) {
+    .workspace { max-width: 900px; }
+  }
+
+  /* =========================================================
+     PHONE CHASSIS & OS-SPECIFIC CHROME
+     ========================================================= */
+  .phone-chassis {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    background: #141720;
+    border-radius: var(--radius-phone);
+    padding: 11px;
+    box-shadow: var(--shadow-phone);
+    border: 2px solid #282e3f;
+  }
+
+  .phone-screen {
+    position: relative;
+    background: var(--os-bg);
+    border-radius: 30px;
+    height: clamp(400px, calc(100vh - 230px), 550px);
+    height: clamp(400px, calc(100dvh - 230px), 550px);
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--os-text);
+    transition: background 0.35s ease;
+  }
+
+  /* Status Bar & Notch Adaptation */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+
+  .notch {
+    width: 78px;
+    height: 18px;
+    background: #07080d;
+    border-radius: var(--radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.25s ease;
+  }
+
+  .notch-lens {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 1px solid #334155;
+  }
+
+  /* iPhone Dynamic Island */
+  [data-os="iphone"] .notch {
+    width: 96px;
+    height: 22px;
+    background: #000000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Android Punch-Hole Camera */
+  [data-os="android"] .notch {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #050706;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* OS Banner / Widget */
+  .os-card {
+    background: var(--os-card);
+    border: 1px solid var(--os-card-border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    backdrop-filter: blur(12px);
+  }
+
+  [data-os="iphone"] .os-card {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  [data-os="android"] .os-card {
+    border-radius: 24px;
+    background: rgba(16, 48, 32, 0.85);
+  }
+
+  .os-emblem {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: grid;
+    place-items: center;
+    color: var(--os-accent);
+    flex-shrink: 0;
+  }
+
+  [data-os="android"] .os-emblem {
+    border-radius: 50%;
+    background: rgba(109, 213, 140, 0.18);
+  }
+
+  .os-meta h2 { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .os-meta p { margin: 2px 0 0; font-size: 11.5px; color: var(--os-muted); line-height: 1.3; }
+
+  .os-tag {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--os-accent);
+  }
+
+  /* Android-only Search Pill */
+  .android-search {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(109, 213, 140, 0.25);
+    border-radius: var(--radius-pill);
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--os-muted);
+    flex-shrink: 0;
+  }
+
+  [data-os="android"] .android-search {
+    display: flex;
+  }
+
+  /* =========================================================
+     APP LAUNCHER GRID (ADAPTS PER OS)
+     ========================================================= */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    flex: 1;
+    align-content: start;
+  }
+
+  .app-tile {
+    background: var(--os-card);
+    border: 1px solid var(--os-card-border);
+    border-radius: var(--radius-md);
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--os-text);
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.2s ease;
+  }
+
+  .app-tile:active { transform: scale(0.93); }
+
+  .app-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    display: grid;
+    place-items: center;
+    color: var(--os-accent);
+  }
+
+  .app-tile span {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* IPHONE (iOS) ICON STYLE: 3-col Squircles with colorful iOS gradients */
+  [data-os="iphone"] .app-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 8px;
+    padding-top: 6px;
+  }
+
+  [data-os="iphone"] .app-tile {
+    background: transparent;
+    border: none;
+    padding: 4px;
+    gap: 6px;
+  }
+
+  [data-os="iphone"] .app-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  [data-os="iphone"] .tile-tasks .app-icon { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  [data-os="iphone"] .tile-clock .app-icon { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(255,255,255,0.2); }
+  [data-os="iphone"] .tile-calc .app-icon { background: linear-gradient(135deg, #f97316, #ea580c); }
+  [data-os="iphone"] .tile-notes .app-icon { background: linear-gradient(135deg, #facc15, #eab308); color: #1e293b; }
+  [data-os="iphone"] .tile-draw .app-icon { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+  [data-os="iphone"] .tile-settings .app-icon { background: linear-gradient(135deg, #64748b, #475569); }
+
+  [data-os="iphone"] .app-tile span {
+    font-size: 11px;
+    font-weight: 500;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ANDROID MATERIAL YOU STYLE: 3-col Circular Pastel Icons */
+  [data-os="android"] .app-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 8px;
+  }
+
+  [data-os="android"] .app-tile {
+    background: transparent;
+    border: none;
+    padding: 4px;
+    gap: 6px;
+  }
+
+  [data-os="android"] .app-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #1b4332;
+    color: #86efac;
+    border: 1px solid rgba(134, 239, 172, 0.25);
+  }
+
+  [data-os="android"] .app-tile span {
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* iOS Dock */
+  .ios-dock {
+    display: none;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 24px;
+    padding: 8px 14px;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: auto;
+    flex-shrink: 0;
+  }
+
+  [data-os="iphone"] .ios-dock {
+    display: flex;
+  }
+
+  .dock-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: none;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  /* Android 3-Button Navigation Bar */
+  .android-nav {
+    display: none;
+    justify-content: space-around;
+    align-items: center;
+    padding-top: 10px;
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  [data-os="android"] .android-nav {
+    display: flex;
+  }
+
+  .nav-key {
+    background: none;
+    border: none;
+    color: var(--os-muted);
+    padding: 4px 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .home-bar {
+    width: 110px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.32);
+    margin: 10px auto 0;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  [data-os="android"] .home-bar {
+    display: none;
+  }
+
+  /* =========================================================
+     MINI-APP WINDOW
+     ========================================================= */
+  .mini-app {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    background: var(--os-card);
+    border: 1px solid var(--os-card-border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    animation: fadeUp 0.2s ease;
+    margin-bottom: 6px;
+  }
+
+  .mini-app.active { display: flex; }
+
+  .mini-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  .mini-header h3 { margin: 0; font-size: 13.5px; font-weight: 700; }
+
+  .btn-back {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: var(--os-text);
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Shared App Controls */
+  .field-row { display: flex; gap: 6px; margin-bottom: 8px; }
+
+  .ui-input {
+    width: 100%;
+    background: var(--os-input-bg);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    color: var(--os-text);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    outline: none;
+  }
+
+  .ui-btn {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--os-text);
+    border-radius: var(--radius-sm);
+    padding: 7px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ui-btn.primary {
+    background: var(--os-accent);
+    color: var(--os-accent-contrast);
+    border-color: transparent;
+  }
+
+  .task-progress {
+    font-size: 11px;
+    color: var(--os-muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .scroll-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .list-item.done { opacity: 0.55; text-decoration: line-through; }
+  .list-item-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+  .del-btn { background: none; border: none; color: var(--os-muted); cursor: pointer; padding: 2px; display: grid; place-items: center; }
+
+  /* Clock */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .tab-btn { background: rgba(0, 0, 0, 0.25); border: 1px solid transparent; color: var(--os-muted); padding: 6px; border-radius: var(--radius-sm); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: rgba(255, 255, 255, 0.14); color: var(--os-text); border-color: var(--os-accent); }
+  .clock-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .big-time { font-family: var(--font-mono); font-size: clamp(26px, 7vw, 36px); font-weight: 800; color: var(--os-accent); }
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+  /* Calculator */
+  .calc-screen { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-sm); padding: 8px 12px; text-align: right; margin-bottom: 8px; }
+  .calc-history { font-family: var(--font-mono); font-size: 11px; color: var(--os-muted); min-height: 15px; }
+  .calc-val { font-family: var(--font-mono); font-size: 24px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1; }
+  .calc-key { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-sm); color: var(--os-text); font-size: 15px; font-weight: 700; cursor: pointer; }
+  .calc-key.op { background: rgba(255, 255, 255, 0.15); color: var(--os-accent); }
+  .calc-key.eq { background: var(--os-accent); color: var(--os-accent-contrast); }
+
+  /* Draw */
+  .draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .swatches { display: flex; gap: 6px; }
+  .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); cursor: pointer; }
+  .swatch.active { border-color: #ffffff; transform: scale(1.15); }
+  .draw-canvas { width: 100%; flex: 1 1 auto; min-height: 140px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius-sm); touch-action: none; cursor: crosshair; }
+
+  /* Settings */
+  .spec-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; font-size: 11.5px; }
+  .spec-list li { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: rgba(0, 0, 0, 0.25); border-radius: var(--radius-sm); }
+  .spec-k { color: var(--os-muted); }
+  .spec-v { font-family: var(--font-mono); font-weight: 700; }
+
+  /* Installer Overlay */
+  .installer-overlay {
+    position: absolute; inset: 0; background: rgba(9, 11, 18, 0.95); backdrop-filter: blur(10px);
+    z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; gap: 12px;
+  }
+  .installer-overlay.active { display: flex; }
+  .installer-icon { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); display: grid; place-items: center; animation: pulse 0.9s infinite alternate; }
+  .progress-track { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.12); border-radius: var(--radius-pill); overflow: hidden; }
+  .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent)); transition: width 0.14s linear; }
+  .terminal-log { width: 100%; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-sm); padding: 10px; font-family: var(--font-mono); font-size: 10.5px; color: #86efac; text-align: left; min-height: 76px; line-height: 1.5; }
+
+  /* =========================================================
+     RIGHT CONTROLS PANEL
+     ========================================================= */
+  .control-panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel-title { margin: 0; font-size: 14px; font-weight: 700; }
+  .panel-desc { margin: -6px 0 4px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+
+  .os-btn {
+    width: 100%; padding: 14px 16px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-md);
+    font-family: var(--font-sans); font-size: 14.5px; font-weight: 700; color: #ffffff; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .os-btn:active { transform: scale(0.98); }
+  .os-btn-left { display: flex; align-items: center; gap: 11px; }
+  .os-btn-sub { display: block; font-size: 11px; font-weight: 500; opacity: 0.8; text-align: left; }
+  .os-pill { font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.24); }
+
+  .btn-android { background: linear-gradient(135deg, #22c55e, #3ddc84); color: #042412; }
+  .btn-android .os-pill { background: rgba(4, 36, 18, 0.15); color: #042412; }
+  .btn-iphone { background: linear-gradient(135deg, #272b36, #14161c); }
+  .btn-sauron { background: linear-gradient(95deg, var(--brand-primary), var(--brand-secondary)); }
+  .btn-home { background: var(--surface-2); color: var(--text-secondary); }
+
+  .info-box {
+    margin-top: 4px; padding: 12px; border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--border-subtle);
+    font-size: 12px; color: var(--text-secondary); line-height: 1.45;
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #171b28; border: 1px solid var(--brand-accent); color: #ffffff;
+    padding: 10px 16px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    max-width: calc(100vw - 32px); width: max-content; text-align: center;
+    opacity: 0; transition: transform 0.25s ease, opacity 0.25s ease; z-index: 50;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.05); } }
+</style>
+</head>
+<body>
+
+  <div class="workspace">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SAURON TECH</h1>
+          <p>Simulador de Troca de Sistemas Operacionais</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="sim-badge"><span class="sim-dot"></span>Simulador</span>
+        <button class="icon-btn" onclick="toggleSound()" title="Alternar Som" aria-label="Alternar Som">
+          <svg id="soundIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Phone Simulator -->
+      <section class="phone-chassis" aria-label="Tela do Simulador">
+        <div class="phone-screen" id="phoneScreen" data-os="home">
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <span id="clockText">20:35</span>
+            <div class="notch">
+              <div class="notch-lens"></div>
+            </div>
+            <div class="status-icons">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                <line x1="12" y1="20" x2="12.01" y2="20"/>
+              </svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="16" height="10" rx="2"/>
+                <line x1="22" y1="11" x2="22" y2="13"/>
+                <rect x="4" y="9" width="12" height="6" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Active OS Banner -->
+          <div class="os-card">
+            <div class="os-emblem" id="osEmblem">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <line x1="12" y1="18" x2="12.01" y2="18"/>
+              </svg>
+            </div>
+            <div class="os-meta">
+              <h2 id="osTitle">Tela Inicial</h2>
+              <p id="osDesc">Escolha um sistema ao lado ou teste os apps úteis.</p>
+              <span class="os-tag" id="osTag">MODO SIMULADOR</span>
+            </div>
+          </div>
+
+          <!-- Android Search Bar Widget (visible only on Android) -->
+          <div class="android-search" id="androidSearch">
+            <span>Pesquisar apps no Android...</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+
+          <!-- App Launcher Grid -->
+          <div class="app-grid" id="appGrid">
+            <button class="app-tile tile-tasks" onclick="openApp('tasks')">
+              <div class="app-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 11 12 14 22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+              </div>
+              <span>Tarefas</span>
+            </button>
+
+            <button class="app-tile tile-clock" onclick="openApp('clock')">
+              <div class="app-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <polyline points="12 7 12 12 15 14"/>
+                </svg>
+              </div>
+              <span>Relógio</span>
+            </button>
+
+            <button class="app-tile tile-calc" onclick="openApp('calc')">
+              <div class="app-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="2" width="16" height="20" rx="2"/>
+                  <line x1="8" y1="6" x2="16" y2="6"/>
+                  <line x1="8" y1="12" x2="8.01" y2="12"/><line x1="12" y1="12" x2="12.01" y2="12"/><line x1="16" y1="12" x2="16.01" y2="12"/>
+                  <line x1="8" y1="16" x2="8.01" y2="16"/><line x1="12" y1="16" x2="12.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/>
+                </svg>
+              </div>
+              <span>Calculadora</span>
+            </button>
+
+            <button class="app-tile tile-notes" onclick="openApp('notes')">
+              <div class="app-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+              <span>Notas</span>
+            </button>
+
+            <button class="app-tile tile-draw" onclick="openApp('draw')">
+              <div class="app-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                  <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                </svg>
+              </div>
+              <span>Desenho</span>
+            </button>
+
+            <button class="app-tile tile-settings" onclick="openApp('settings')">
+              <div class="app-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+              </div>
+              <span>Ajustes</span>
+            </button>
+          </div>
+
+          <!-- Active Mini-App View -->
+          <div class="mini-app" id="miniApp">
+            <div class="mini-header">
+              <h3 id="miniTitle">App</h3>
+              <button class="btn-back" onclick="closeApp()">Início</button>
+            </div>
+            <div class="mini-content" id="miniContent"></div>
+          </div>
+
+          <!-- iOS Dock (visible only on iPhone) -->
+          <div class="ios-dock" id="iosDock">
+            <button class="dock-btn" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)" onclick="openApp('tasks')" title="Tarefas">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </button>
+            <button class="dock-btn" style="background:linear-gradient(135deg,#facc15,#eab308); color:#1e293b" onclick="openApp('notes')" title="Notas">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </button>
+            <button class="dock-btn" style="background:linear-gradient(135deg,#f97316,#ea580c)" onclick="openApp('calc')" title="Calculadora">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+            </button>
+            <button class="dock-btn" style="background:linear-gradient(135deg,#64748b,#475569)" onclick="openApp('settings')" title="Ajustes">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+
+          <!-- Android 3-Button Navigation Bar (visible only on Android) -->
+          <div class="android-nav">
+            <button class="nav-key" onclick="closeApp()" aria-label="Voltar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="nav-key" onclick="closeApp()" aria-label="Início">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/></svg>
+            </button>
+            <button class="nav-key" onclick="showToast('Apps recentes do Android')" aria-label="Recentes">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            </button>
+          </div>
+
+          <!-- Installer Overlay -->
+          <div class="installer-overlay" id="installerOverlay">
+            <div class="installer-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <strong id="installerTitle" style="font-size:15px;">Simulador de Instalação</strong>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="terminal-log" id="terminalLog"></div>
+          </div>
+
+          <div class="home-bar" onclick="closeApp()" title="Voltar ao Início"></div>
+        </div>
+      </section>
+
+      <!-- Right Controls: OS Switcher -->
+      <aside class="control-panel" aria-label="Controles do Simulador">
+        <h2 class="panel-title">Trocar Sistema no Simulador</h2>
+        <p class="panel-desc">Escolha um sistema operacional para simular a instalação completa no aparelho ao lado, sem precisar de computador.</p>
+
+        <button class="os-btn btn-android" onclick="installOS('android')">
+          <span class="os-btn-left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="9" rx="3"/>
+              <path d="M7 10V8a5 5 0 0 1 10 0v2"/>
+              <line x1="8" y1="3" x2="9.5" y2="5.5"/><line x1="16" y1="3" x2="14.5" y2="5.5"/>
+              <circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/>
+            </svg>
+            <span>
+              Android
+              <span class="os-btn-sub">Visual Material You, ícones redondos e barra Android</span>
+            </span>
+          </span>
+          <span class="os-pill">v15</span>
+        </button>
+
+        <button class="os-btn btn-iphone" onclick="installOS('iphone')">
+          <span class="os-btn-left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="3"/>
+              <line x1="10" y1="5" x2="14" y2="5"/>
+              <circle cx="12" cy="18" r="1" fill="currentColor"/>
+            </svg>
+            <span>
+              iPhone (iOS)
+              <span class="os-btn-sub">Dynamic Island, ícones iOS e Dock inferior</span>
+            </span>
+          </span>
+          <span class="os-pill">iOS 18</span>
+        </button>
+
+        <button class="os-btn btn-sauron" onclick="installOS('sauron')">
+          <span class="os-btn-left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            <span>
+              SAURON OS
+              <span class="os-btn-sub">Sistema oficial da SAURON TECH</span>
+            </span>
+          </span>
+          <span class="os-pill">PRO</span>
+        </button>
+
+        <button class="os-btn btn-home" onclick="installOS('home')">
+          <span class="os-btn-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span>Voltar para Tela Inicial</span>
+          </span>
+        </button>
+
+        <div class="info-box">
+          <strong>Protótipo Funcional:</strong> Cada sistema muda a aparência real da tela (iOS com Dynamic Island e Dock; Android com câmera circular, barra de pesquisa e botões de navegação). Todos os 6 aplicativos funcionam de verdade.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00c2ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="toastText">Pronto!</span>
+  </div>
+
+<script>
+  // =========================================================
+  // SAURON TECH — SIMULATOR ENGINE
+  // =========================================================
+  const OS_DATA = {
+    home: {
+      name: 'Tela Inicial',
+      desc: 'Escolha um sistema ao lado ou teste os apps úteis.',
+      tag: 'MODO SIMULADOR',
+      version: 'Launcher 2.0',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`
+    },
+    android: {
+      name: 'Android 15',
+      desc: 'Interface Material You com ícones circulares.',
+      tag: 'ANDROID ATIVO',
+      version: 'Android 15.0',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="9" rx="3"/><path d="M7 10V8a5 5 0 0 1 10 0v2"/><line x1="8" y1="3" x2="9.5" y2="5.5"/><line x1="16" y1="3" x2="14.5" y2="5.5"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/></svg>`
+    },
+    iphone: {
+      name: 'iPhone (iOS 18)',
+      desc: 'Dynamic Island, ícones iOS e Dock translúcido.',
+      tag: 'iOS ATIVO',
+      version: 'iOS 18.2',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="10" y1="5" x2="14" y2="5"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>`
+    },
+    sauron: {
+      name: 'SAURON OS',
+      desc: 'Sistema exclusivo criado pela SAURON TECH.',
+      tag: 'SAURON OS PRO',
+      version: 'SauronOS 1.0',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+    }
+  };
+
+  let currentOS = 'home';
+  let soundEnabled = true;
+  let isInstalling = false;
+  let audioCtx = null;
+
+  const DEFAULT_TASKS = [
+    { text: 'Escovar os dentes', done: false },
+    { text: 'Guardar os brinquedos', done: false },
+    { text: 'Fazer a tarefa', done: false }
+  ];
+  let tasks = JSON.parse(localStorage.getItem('sauron_tasks') || 'null') || DEFAULT_TASKS;
+  let notes = JSON.parse(localStorage.getItem('sauron_notes') || '[]');
+
+  let clockTab = 'timer';
+  let timerSec = 120;
+  let timerId = null;
+  let swMs = 0;
+  let swId = null;
+  let swLaps = [];
+
+  let calcVal = '';
+  let calcHist = '';
+
+  function updateClock() {
+    const d = new Date();
+    document.getElementById('clockText').textContent =
+      `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  function beep(freq, dur = 0.06, type = 'sine') {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function chime() {
+    beep(523.25, 0.09, 'triangle');
+    setTimeout(() => beep(659.25, 0.09, 'triangle'), 90);
+    setTimeout(() => beep(783.99, 0.16, 'triangle'), 180);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const icon = document.getElementById('soundIcon');
+    icon.innerHTML = soundEnabled
+      ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>`
+      : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`;
+    if (soundEnabled) beep(600, 0.06);
+  }
+
+  function installOS(osKey) {
+    if (isInstalling || osKey === currentOS) return;
+    closeApp();
+
+    if (osKey === 'home') {
+      applyOS('home');
+      beep(420, 0.06);
+      showToast('Tela Inicial restaurada');
+      return;
+    }
+
+    isInstalling = true;
+    const os = OS_DATA[osKey];
+    const overlay = document.getElementById('installerOverlay');
+    const title = document.getElementById('installerTitle');
+    const fill = document.getElementById('progressFill');
+    const log = document.getElementById('terminalLog');
+
+    title.textContent = `Instalando ${os.name}...`;
+    fill.style.width = '0%';
+    log.innerHTML = `> [SIMULADOR] Iniciando pacote ${os.version}...`;
+    overlay.classList.add('active');
+    beep(440, 0.06);
+
+    const steps = [
+      { pct: 25, msg: '> Verificando compatibilidade... OK' },
+      { pct: 55, msg: `> Aplicando interface ${os.name}...` },
+      { pct: 85, msg: '> Configurando aplicativos úteis...' },
+      { pct: 100, msg: '> [PRONTO] Sistema instalado com sucesso!' }
+    ];
+
+    let i = 0;
+    const iv = setInterval(() => {
+      fill.style.width = `${steps[i].pct}%`;
+      log.innerHTML += `<br>${steps[i].msg}`;
+      beep(480 + i * 70, 0.05);
+      i++;
+      if (i >= steps.length) {
+        clearInterval(iv);
+        setTimeout(() => {
+          overlay.classList.remove('active');
+          applyOS(osKey);
+          chime();
+          showToast(`Sistema trocado para ${os.name}!`);
+          isInstalling = false;
+        }, 320);
+      }
+    }, 320);
+  }
+
+  function applyOS(osKey) {
+    currentOS = osKey;
+    const os = OS_DATA[osKey];
+    document.getElementById('phoneScreen').setAttribute('data-os', osKey);
+    document.getElementById('osTitle').textContent = os.name;
+    document.getElementById('osDesc').textContent = os.desc;
+    document.getElementById('osTag').textContent = os.tag;
+    document.getElementById('osEmblem').innerHTML = os.svg;
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastText').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function openApp(name) {
+    beep(580, 0.05);
+    document.getElementById('appGrid').style.display = 'none';
+    const search = document.getElementById('androidSearch');
+    if (search) search.style.display = 'none';
+    const box = document.getElementById('miniApp');
+    const title = document.getElementById('miniTitle');
+    const content = document.getElementById('miniContent');
+    box.classList.add('active');
+
+    if (name === 'tasks') { title.textContent = 'Tarefas'; renderTasks(content); }
+    else if (name === 'clock') { title.textContent = 'Relógio'; renderClockApp(content); }
+    else if (name === 'calc') { title.textContent = 'Calculadora'; renderCalc(content); }
+    else if (name === 'notes') { title.textContent = 'Notas Rápidas'; renderNotes(content); }
+    else if (name === 'draw') { title.textContent = 'Estúdio de Desenho'; renderDraw(content); }
+    else if (name === 'settings') { title.textContent = 'Ajustes do Simulador'; renderSettings(content); }
+  }
+
+  function closeApp() {
+    document.getElementById('miniApp').classList.remove('active');
+    document.getElementById('appGrid').style.display = 'grid';
+    const search = document.getElementById('androidSearch');
+    if (search) search.style.display = '';
+  }
+
+  // 1. TAREFAS
+  function renderTasks(el) {
+    el.innerHTML = `
+      <form class="field-row" onsubmit="addTask(event)">
+        <input class="ui-input" id="taskInput" type="text" placeholder="Nova tarefa..." maxlength="45" required>
+        <button class="ui-btn primary" type="submit">Add</button>
+      </form>
+      <div class="task-progress">
+        <span id="taskStats">0 de 0 concluídas</span>
+        <button class="del-btn" style="font-size:10.5px; color:var(--os-accent);" onclick="clearDoneTasks()">Limpar feitas</button>
+      </div>
+      <ul class="scroll-list" id="taskList"></ul>
+    `;
+    refreshTasks();
+  }
+
+  function refreshTasks() {
+    const list = document.getElementById('taskList');
+    const stats = document.getElementById('taskStats');
+    if (!list) return;
+    const doneCount = tasks.filter(t => t.done).length;
+    if (stats) stats.textContent = `${doneCount} de ${tasks.length} concluídas`;
+
+    list.innerHTML = tasks.map((t, i) => `
+      <li class="list-item ${t.done ? 'done' : ''}" onclick="toggleTask(${i})">
+        <span class="list-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${t.done ? '#3ddc84' : 'currentColor'}" stroke-width="2.4">
+            ${t.done ? '<polyline points="20 6 9 17 4 12"/>' : '<circle cx="12" cy="12" r="9"/>'}
+          </svg>
+          <span>${escapeHtml(t.text)}</span>
+        </span>
+        <button class="del-btn" onclick="deleteTask(event, ${i})" aria-label="Excluir">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </li>
+    `).join('');
+    localStorage.setItem('sauron_tasks', JSON.stringify(tasks));
+  }
+
+  function addTask(e) {
+    e.preventDefault();
+    const inp = document.getElementById('taskInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    tasks.unshift({ text, done: false });
+    inp.value = '';
+    beep(620, 0.05);
+    refreshTasks();
+  }
+
+  function toggleTask(i) {
+    tasks[i].done = !tasks[i].done;
+    beep(tasks[i].done ? 740 : 400, 0.06);
+    refreshTasks();
+  }
+
+  function deleteTask(e, i) {
+    e.stopPropagation();
+    tasks.splice(i, 1);
+    beep(320, 0.05);
+    refreshTasks();
+  }
+
+  function clearDoneTasks() {
+    tasks = tasks.filter(t => !t.done);
+    beep(450, 0.05);
+    refreshTasks();
+  }
+
+  // 2. RELÓGIO
+  function renderClockApp(el) {
+    el.innerHTML = `
+      <div class="tabs">
+        <button class="tab-btn ${clockTab === 'timer' ? 'active' : ''}" onclick="switchClockTab('timer')">Timer</button>
+        <button class="tab-btn ${clockTab === 'sw' ? 'active' : ''}" onclick="switchClockTab('sw')">Cronômetro</button>
+      </div>
+      <div id="clockBody" class="mini-content"></div>
+    `;
+    renderClockBody();
+  }
+
+  function switchClockTab(tab) {
+    clockTab = tab;
+    renderClockApp(document.getElementById('miniContent'));
+  }
+
+  function renderClockBody() {
+    const body = document.getElementById('clockBody');
+    if (!body) return;
+
+    if (clockTab === 'timer') {
+      body.innerHTML = `
+        <div class="clock-center">
+          <div class="big-time" id="timerDisp">${fmtSec(timerSec)}</div>
+          <div class="btn-group">
+            <button class="ui-btn" onclick="setTimer(120)">2m</button>
+            <button class="ui-btn" onclick="setTimer(300)">5m</button>
+            <button class="ui-btn" onclick="setTimer(600)">10m</button>
+            <button class="ui-btn" onclick="adjustTimer(60)">+1m</button>
+          </div>
+          <div class="btn-group">
+            <button class="ui-btn primary" id="timerBtn" onclick="toggleTimer()">${timerId ? 'Pausar' : 'Iniciar'}</button>
+            <button class="ui-btn" onclick="setTimer(120)">Zerar</button>
+          </div>
+        </div>
+      `;
+    } else {
+      body.innerHTML = `
+        <div class="clock-center" style="justify-content:flex-start; padding-top:8px;">
+          <div class="big-time" id="swDisp">${fmtMs(swMs)}</div>
+          <div class="btn-group">
+            <button class="ui-btn primary" id="swBtn" onclick="toggleSw()">${swId ? 'Pausar' : 'Iniciar'}</button>
+            <button class="ui-btn" onclick="lapSw()">Volta</button>
+            <button class="ui-btn" onclick="resetSw()">Zerar</button>
+          </div>
+          <ul class="scroll-list" id="lapList" style="width:100%; margin-top:6px;">
+            ${swLaps.map((l, idx) => `<li class="list-item"><span>Volta ${swLaps.length - idx}</span><span class="spec-v">${l}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+  }
+
+  function fmtSec(s) {
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function fmtMs(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    const cs = String(Math.floor((ms % 1000) / 10)).padStart(2, '0');
+    return `${m}:${s}.${cs}`;
+  }
+
+  function setTimer(sec) { clearInterval(timerId); timerId = null; timerSec = sec; beep(520, 0.05); renderClockBody(); }
+  function adjustTimer(delta) { timerSec = Math.max(10, timerSec + delta); const d = document.getElementById('timerDisp'); if (d) d.textContent = fmtSec(timerSec); beep(560, 0.04); }
+
+  function toggleTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; renderClockBody(); return; }
+    if (timerSec <= 0) timerSec = 120;
+    timerId = setInterval(() => {
+      timerSec--;
+      const d = document.getElementById('timerDisp');
+      if (d) d.textContent = fmtSec(Math.max(0, timerSec));
+      if (timerSec <= 0) { clearInterval(timerId); timerId = null; chime(); showToast('Timer finalizado!'); renderClockBody(); }
+    }, 1000);
+    renderClockBody();
+  }
+
+  function toggleSw() {
+    if (swId) { clearInterval(swId); swId = null; renderClockBody(); return; }
+    const start = Date.now() - swMs;
+    swId = setInterval(() => { swMs = Date.now() - start; const d = document.getElementById('swDisp'); if (d) d.textContent = fmtMs(swMs); }, 50);
+    renderClockBody();
+  }
+
+  function lapSw() { if (swMs === 0) return; swLaps.unshift(fmtMs(swMs)); beep(650, 0.04); renderClockBody(); }
+  function resetSw() { clearInterval(swId); swId = null; swMs = 0; swLaps = []; renderClockBody(); }
+
+  // 3. CALCULADORA
+  function renderCalc(el) {
+    const keys = ['C','DEL','/','*','7','8','9','-','4','5','6','+','1','2','3','=','0','.','',''];
+    el.innerHTML = `
+      <div class="calc-screen">
+        <div class="calc-history" id="calcHist">${calcHist}</div>
+        <div class="calc-val" id="calcVal">${calcVal || '0'}</div>
+      </div>
+      <div class="calc-grid">
+        ${keys.map(k => {
+          if (!k) return '<div></div>';
+          const cls = k === '=' ? 'eq' : (['C','DEL','/','*','-','+'].includes(k) ? 'op' : '');
+          return `<button class="calc-key ${cls}" onclick="pressCalc('${k}')">${k === 'DEL' ? '⌫' : k}</button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function pressCalc(k) {
+    beep(k === '=' ? 700 : 500, 0.04);
+    if (k === 'C') { calcVal = ''; calcHist = ''; }
+    else if (k === 'DEL') { calcVal = calcVal.slice(0, -1); }
+    else if (k === '=') {
+      try {
+        if (/^[0-9+\-*/.]+$/.test(calcVal)) {
+          const res = Function(`"use strict"; return (${calcVal})`)();
+          calcHist = `${calcVal} =`;
+          calcVal = Number.isFinite(res) ? String(Math.round(res * 10000) / 10000) : 'Erro';
+        }
+      } catch (e) { calcVal = 'Erro'; }
+    } else {
+      if (calcVal === 'Erro') calcVal = '';
+      calcVal += k;
+    }
+    const v = document.getElementById('calcVal');
+    const h = document.getElementById('calcHist');
+    if (v) v.textContent = calcVal || '0';
+    if (h) h.textContent = calcHist;
+  }
+
+  // 4. NOTAS
+  function renderNotes(el) {
+    el.innerHTML = `
+      <form class="field-row" onsubmit="addNote(event)">
+        <input class="ui-input" id="noteInput" type="text" placeholder="Escreva uma nota..." maxlength="80" required>
+        <button class="ui-btn primary" type="submit">Salvar</button>
+      </form>
+      <ul class="scroll-list" id="noteList"></ul>
+    `;
+    refreshNotes();
+  }
+
+  function refreshNotes() {
+    const list = document.getElementById('noteList');
+    if (!list) return;
+    if (notes.length === 0) {
+      list.innerHTML = `<li class="list-item" style="opacity:0.6; cursor:default;">Nenhuma nota salva ainda.</li>`;
+      return;
+    }
+    list.innerHTML = notes.map((n, i) => `
+      <li class="list-item" style="cursor:default;">
+        <span style="font-size:12px;">${escapeHtml(n)}</span>
+        <button class="del-btn" onclick="deleteNote(${i})" aria-label="Excluir nota">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </li>
+    `).join('');
+    localStorage.setItem('sauron_notes', JSON.stringify(notes));
+  }
+
+  function addNote(e) {
+    e.preventDefault();
+    const inp = document.getElementById('noteInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    notes.unshift(val);
+    inp.value = '';
+    beep(640, 0.05);
+    refreshNotes();
+  }
+
+  function deleteNote(i) {
+    notes.splice(i, 1);
+    localStorage.setItem('sauron_notes', JSON.stringify(notes));
+    beep(340, 0.05);
+    refreshNotes();
+  }
+
+  // 5. DESENHO
+  let brushColor = '#00c2ff';
+  function renderDraw(el) {
+    const colors = ['#00c2ff', '#ff2f9e', '#3ddc84', '#f59e0b', '#ffffff'];
+    el.innerHTML = `
+      <div class="draw-tools">
+        <div class="swatches">
+          ${colors.map(c => `<button class="swatch ${c === brushColor ? 'active' : ''}" style="background:${c}" onclick="setBrush('${c}', this)" aria-label="Cor"></button>`).join('')}
+        </div>
+        <div class="btn-group">
+          <button class="ui-btn" onclick="clearCanvas()">Limpar</button>
+          <button class="ui-btn primary" onclick="saveDrawing()">Baixar</button>
+        </div>
+      </div>
+      <canvas class="draw-canvas" id="drawCanvas" width="280" height="210"></canvas>
+    `;
+    setupCanvas();
+  }
+
+  function setBrush(c, btn) { brushColor = c; document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active')); btn.classList.add('active'); beep(580, 0.04); }
+  function clearCanvas() { const c = document.getElementById('drawCanvas'); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); beep(350, 0.05); }
+  function saveDrawing() { const c = document.getElementById('drawCanvas'); if (!c) return; const l = document.createElement('a'); l.download = 'desenho-sauron-tech.png'; l.href = c.toDataURL('image/png'); l.click(); showToast('Desenho salvo em PNG!'); }
+
+  function setupCanvas() {
+    const c = document.getElementById('drawCanvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    let drawing = false;
+    const pos = (e) => {
+      const r = c.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) };
+    };
+    const start = (e) => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const move = (e) => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = brushColor; ctx.lineTo(p.x, p.y); ctx.stroke(); };
+    const end = () => { drawing = false; };
+    c.addEventListener('mousedown', start);
+    c.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    c.addEventListener('touchstart', start, { passive: true });
+    c.addEventListener('touchmove', move, { passive: false });
+    c.addEventListener('touchend', end);
+  }
+
+  // 6. AJUSTES
+  function renderSettings(el) {
+    const os = OS_DATA[currentOS];
+    el.innerHTML = `
+      <ul class="spec-list">
+        <li><span class="spec-k">Sistema Simulado</span><span class="spec-v">${os.name}</span></li>
+        <li><span class="spec-k">Versão</span><span class="spec-v">${os.version}</span></li>
+        <li><span class="spec-k">Resolução</span><span class="spec-v">${window.innerWidth}x${window.innerHeight}</span></li>
+        <li>
+          <span class="spec-k">Som do Sistema</span>
+          <button class="ui-btn" onclick="toggleSound(); renderSettings(document.getElementById('miniContent'))">
+            ${soundEnabled ? 'Ligado' : 'Desligado'}
+          </button>
+        </li>
+        <li>
+          <span class="spec-k">Dados Salvos</span>
+          <button class="ui-btn" style="color:#ef4444;" onclick="resetSimulator()">Resetar Tudo</button>
+        </li>
+      </ul>
+    `;
+  }
+
+  function resetSimulator() {
+    localStorage.removeItem('sauron_tasks');
+    localStorage.removeItem('sauron_notes');
+    tasks = [...DEFAULT_TASKS];
+    notes = [];
+    applyOS('home');
+    closeApp();
+    showToast('Simulador reiniciado!');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+</script>
+</body>
+</html>
