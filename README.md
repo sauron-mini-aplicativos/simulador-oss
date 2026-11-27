@@ -20,6 +20,7 @@ Este repositório foi estruturado para:
 
 ```text
 sauron/
+├── index.html                    # Entrada do GitHub Pages (redireciona para o simulador)
 ├── sauron.html                 # Aplicação principal (Simulador SAURON TECH completo)
 ├── legacy/
 │   └── sauro-legado.html       # Protótipo original enviado pelo Sauron (preservado)
